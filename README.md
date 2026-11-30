@@ -9,7 +9,21 @@ a `claimed` label says that a session is working on it right now. The skill tell
 may do, when it hands a ticket to the next role, and how the labels must track the real state of the
 work so that concurrent sessions do not collide.
 
-## What is in `SKILL.md`
+## Install
+
+Claude Code:
+
+```
+/plugin marketplace add cory-johannsen/agent-roles
+/plugin install agent-roles@agent-roles
+```
+
+The skill then appears as `agent-roles:roles`. Update with `/plugin marketplace update agent-roles`.
+
+Other harnesses that load skills from a directory: copy or clone this repository and point the
+harness at `skills/roles/` (the folder containing `SKILL.md`).
+
+## What is in `skills/roles/SKILL.md`
 
 - the roles and their hand-offs;
 - the lifecycle labels and the rules for applying and releasing `claimed`;
@@ -21,7 +35,7 @@ work so that concurrent sessions do not collide.
 
 ## Configuration
 
-`SKILL.md` has a **Configuration** section. A project supplies:
+`skills/roles/SKILL.md` has a **Configuration** section. A project supplies:
 
 | Name | What it is |
 | --- | --- |
@@ -41,8 +55,14 @@ Keep this skill unchanged and add a thin wrapper skill in your project that
    test and review conventions, the owner's standing approvals).
 
 The wrapper must not repeat this skill's text; when this skill is updated, the project takes the
-new version and its own rules stay as they are. A project can pin the version it uses by recording
-the commit of this repository it copied.
+new version and its own rules stay as they are. To take updates, update the plugin; the wrapper is
+a separate skill in your project, so it is untouched.
+
+## Versioning
+
+Releases are tagged `vX.Y.Z` and listed in [CHANGELOG.md](CHANGELOG.md). The version lives in both
+`.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` and must match. To pin, check out
+a tag or record the commit you installed from.
 
 ## Requirements
 
@@ -51,4 +71,4 @@ An agent harness that loads skills (`SKILL.md` with a name and description), and
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE), named in the `license` field of both manifests.

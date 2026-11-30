@@ -1,0 +1,13 @@
+{
+  "name": "agent-roles",
+  "owner": { "name": "Cory Johannsen" },
+  "plugins": [
+    {
+      "name": "agent-roles",
+      "description": "Named agent roles and a ticket lifecycle for concurrent AI agent sessions.",
+      "version": "1.0.0",
+      "source": "./",
+      "license": "MIT"
+    }
+  ]
+}
