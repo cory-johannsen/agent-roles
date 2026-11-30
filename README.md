@@ -1,0 +1,54 @@
+# agent-roles
+
+A skill that gives AI coding agents named roles and a ticket lifecycle, for projects where several
+agent sessions work one issue tracker at the same time.
+
+The roles are `reporter`, `specifier`, `planner`, `dispatcher`, `worker` and `verifier`. A ticket
+moves `in spec` → `spec` → `in planning` → `planned` → `in progress` → `verification` → closed, and
+a `claimed` label says that a session is working on it right now. The skill tells each role what it
+may do, when it hands a ticket to the next role, and how the labels must track the real state of the
+work so that concurrent sessions do not collide.
+
+## What is in `SKILL.md`
+
+- the roles and their hand-offs;
+- the lifecycle labels and the rules for applying and releasing `claimed`;
+- `blocked`, `fast-track` and `ops` tickets (operational work that skips spec and planning);
+- the rule that specification is interactive and runs in the foreground;
+- the requirement that every role uses the Superpowers skills;
+- "a change that needs a restart produces an `ops` ticket", with a Deployment impact section in
+  every spec and plan.
+
+## Configuration
+
+`SKILL.md` has a **Configuration** section. A project supplies:
+
+| Name | What it is |
+| --- | --- |
+| `{TRACKER}` | the issue tracker and how an agent reads and writes tickets, labels and pull requests |
+| label names | `claimed`, the lifecycle labels, `blocked`, `fast-track`, `ops` (rename them if you like) |
+| `{NOTIFY_CHANNEL}` | how one role tells another a ticket is ready |
+| `{RESTART_PATHS}` | the paths whose change needs a rebuild, pull or restart, and which are deployed automatically |
+| `{TEST_COMMAND}`, `{PR_COMMAND}` | the commands that run the tests and open and merge a pull request |
+
+Credentials never go in the skill or in a ticket.
+
+## Layering your project on top
+
+Keep this skill unchanged and add a thin wrapper skill in your project that
+1. tells the agent to read this skill first, and
+2. states your own configuration and project rules (the tracker's API, the real restart paths,
+   test and review conventions, the owner's standing approvals).
+
+The wrapper must not repeat this skill's text; when this skill is updated, the project takes the
+new version and its own rules stay as they are. A project can pin the version it uses by recording
+the commit of this repository it copied.
+
+## Requirements
+
+An agent harness that loads skills (`SKILL.md` with a name and description), and the
+[Superpowers](https://github.com/obra/superpowers) skills, which the roles use.
+
+## License
+
+[MIT](LICENSE).
