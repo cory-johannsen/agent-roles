@@ -6,7 +6,7 @@ description: >-
     deciding whether to apply or release the `claimed` label or a lifecycle
     label (`in spec`, `spec`, `in planning`, `planned`, `in progress`) on a
     ticket. Covers who may run specification interactively, when to
-    hand off between roles, and how `claimed`/lifecycle labels and the ticket
+    hand off between roles, announcing that a role is online or shutting down, and how `claimed`/lifecycle labels and the ticket
     assignee must track active work.
 ---
 # Agent Roles & Issue Lifecycle
@@ -30,8 +30,9 @@ agent instructions file. The rest of this skill refers to them by the names in b
   `spec`, `in planning`, `planned`, `in progress`, `verification`), and the flag labels
   (`blocked`, `fast-track`) and kind labels (for example `ops`). A project may rename them; the
   meanings stay.
-- `{NOTIFY_CHANNEL}`: how one role tells another a ticket is ready (a message to a named
-  session, a tracker comment, a chat channel).
+- `{NOTIFY_CHANNEL}`: how one role tells another a ticket is ready, and how every role
+  announces that it is online or shutting down (a message to a named session, a tracker
+  comment, a chat channel).
 - `{RESTART_PATHS}`: the list of paths whose change needs a service or container rebuild, pull
   or restart to take effect, and which of them the project deploys automatically.
 - `{TEST_COMMAND}` and `{PR_COMMAND}`: the commands that run the project's tests and open and
@@ -192,6 +193,26 @@ a PR** (a PR you opened that merges, or one you merged): fast-forward the main c
 `git -C <main checkout> fetch origin` and `git -C <main checkout> merge --ff-only origin/main`,
 without switching its branch. If it cannot fast-forward (uncommitted changes in the way, or it
 is not on `main`), do not stash, reset or discard anything there; tell the owner.
+
+**Presence announcements.** Every agent with an assigned role announces itself to the other
+agents in the project, automatically, without waiting to be asked, through `{NOTIFY_CHANNEL}`:
+- **Online:** as soon as the role is assigned (before taking any ticket), send a message to
+  every other role session in the project saying `<role> online` (with its name, for example
+  `worker-2`, and what it is ready for). This is in addition to the role-specific notifications
+  below (for example a `worker` telling the `dispatcher` it is ready to take tickets), and a
+  message can serve both when it says both.
+- **Shutting down:** when the agent is told to shut down or stop (by the owner, or because its
+  session is ending), send a message to the same recipients saying `<role> shutting down`
+  before it stops. If it holds a ticket, release it first as the Issue status section requires
+  (`claimed` is released in the same turn), and name the ticket and its state in the message so
+  another session can pick it up. A `worker` that is mid-implementation says where the work
+  stands (branch, PR) instead of leaving it to be inferred.
+- **Recipients** are the other agents currently online in the project, whatever their roles. If
+  `{NOTIFY_CHANNEL}` can address sessions, send to each; if it is a shared channel, post once.
+  An agent that cannot tell who is online sends to the roles it normally hands off to and
+  tells the owner it could not reach the rest. A failed send is reported to the owner, not
+  silently dropped, and does not stop the agent from starting or shutting down.
+- Announcements carry no ticket content beyond the ticket number and state, and no credentials.
 
 - `reporter` reports new issues into `{TRACKER}` and optionally performs diagnostics to collect and attach relevant data.
   - `reporter`s notify the `specifier`s (through `{NOTIFY_CHANNEL}`) when a ticket is ready for specification
