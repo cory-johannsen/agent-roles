@@ -28,6 +28,8 @@ harness at `skills/roles/` (the folder containing `SKILL.md`).
 - the roles and their hand-offs;
 - the lifecycle labels and the rules for applying and releasing `claimed`;
 - `blocked`, `fast-track` and `ops` tickets (operational work that skips spec and planning);
+- presence announcements: every role tells the other agents when it comes online and when it
+  shuts down;
 - the rule that specification is interactive and runs in the foreground;
 - the requirement that every role uses the Superpowers skills;
 - "a change that needs a restart produces an `ops` ticket", with a Deployment impact section in
