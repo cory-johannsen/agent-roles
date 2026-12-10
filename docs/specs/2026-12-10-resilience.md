@@ -1,6 +1,6 @@
 # Resilience: heartbeats, stale-claim recovery, priorities, WIP limits, status report
 
-Status: draft, awaiting owner approval. Target release: 2.1.0.
+Status: approved by the owner. Target release: 2.1.0.
 
 ## Problem
 
@@ -112,4 +112,4 @@ None.
 
 ## Owner approval
 
-Pending.
+Approved by the owner on 2026-12-10.
