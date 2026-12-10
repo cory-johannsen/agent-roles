@@ -21,9 +21,19 @@ Claude Code:
 The skill then appears as `agent-roles:roles`. Update with `/plugin marketplace update agent-roles`.
 
 Other harnesses that load skills from a directory: copy or clone this repository and point the
-harness at `skills/roles/` (the folder containing `SKILL.md`).
+harness at `skills/` (the folder containing the skill folders).
 
-## What is in `skills/roles/SKILL.md`
+## Skills
+
+| Skill | Holds |
+| --- | --- |
+| `agent-roles:roles` | the shared core: configuration, lifecycle, `claimed` rules, restart/`ops` rule, presence, role index |
+| `agent-roles:reporter`, `specifier`, `planner`, `dispatcher`, `worker`, `verifier` | the rules of that one role; each loads the core first |
+
+Templates sit beside their skill: spec, plan, ops ticket, verification record and message formats.
+Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
+
+## What is in the core, `skills/roles/SKILL.md`
 
 - the roles and their hand-offs;
 - the lifecycle labels and the rules for applying and releasing `claimed`;
