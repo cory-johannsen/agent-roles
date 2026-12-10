@@ -16,6 +16,11 @@ for f in skills/roles/SKILL.md skills/worker/SKILL.md skills/reviewer/SKILL.md s
   grep -q 'in review' "$f" 2>/dev/null || err "$f does not name the 'in review' stage"
 done
 
+grep -q '^### Heartbeats' skills/roles/SKILL.md || err "the core does not have a Heartbeats section"
+for term in 'stale claims' 'priority' 'WIP_LIMITS' 'status report' 'takeover'; do
+  grep -qi "$term" skills/dispatcher/SKILL.md || err "skills/dispatcher/SKILL.md does not name '$term'"
+done
+
 [ -n "$(grep -E '^- `[a-z-]+` \(`agent-roles:' "$core")" ] || err "no role index found in $core"
 
 for f in skills/*/SKILL.md; do

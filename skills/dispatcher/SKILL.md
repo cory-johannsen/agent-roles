@@ -37,3 +37,25 @@ of the `dispatcher` role.
     `worker` does (see the `fast-track` rule above). A reporter's message about a fast-tracked
     ticket is a prompt to poll now, not a precondition. A `fast-track` ticket that carries a
     `needs-input` label, or whose text needs an owner decision, goes to the owner first.
+  - `dispatcher`s recover stale claims (see Heartbeats in the core). On the same recurring poll as
+    the `fast-track` check, the `dispatcher` lists claimed tickets and finds the stale ones. For
+    each it tries to reach the session through `{NOTIFY_CHANNEL}`; with no answer within one
+    `{HEARTBEAT_MINUTES}` it removes `claimed`, leaves the lifecycle label unchanged (so the work
+    resumes from the branch or PR in the last heartbeat), comments the recovery, applies
+    `stale-recovered` on the first recovery, and re-queues the ticket. Nothing is discarded. A
+    ticket recovered a second time gets `needs-input` and goes to the owner instead of the
+    queue. A claim at `waiting-on-owner` is never recovered.
+  - `dispatcher`s order the queue by priority (see Priorities in the core), `P0` first and oldest
+    first within a level, and offer a `P0` to the next free session of the right role.
+  - `dispatcher`s keep to `{WIP_LIMITS}`: at a cap for `in progress` or `in review` they stop
+    dispatching new tickets for that stage. A cap never unclaims, blocks or recovers tickets
+    already in flight.
+  - `dispatcher`s post a status report when asked, and at most once a day on their own, as a
+    comment on the single `factory` ticket (created, with the `factory` label, if missing). It is
+    read-only: tickets per lifecycle stage; claim ages; stale, `needs-input` and
+    `waiting-on-owner` tickets; review round counts; throughput over the last 7 days (tickets
+    closed or moved to `verification`).
+  - `dispatcher`s keep their own heartbeat on the `factory` ticket, same format and interval. A
+    newly started `dispatcher` that finds that heartbeat stale tries to reach the old one, tells
+    the owner, comments the takeover on the `factory` ticket and continues; the old one, if it
+    returns, sees the takeover comment and stops. Exactly one `dispatcher` runs at a time.

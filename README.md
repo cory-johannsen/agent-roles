@@ -39,6 +39,8 @@ Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
 - the roles and their hand-offs;
 - the lifecycle labels and the rules for applying and releasing `claimed`;
 - `blocked`, `fast-track` and `ops` tickets (operational work that skips spec and planning);
+- heartbeats, stale-claim recovery, `P0`-`P3` priorities, WIP limits, a status report and
+  dispatcher takeover;
 - presence announcements: every role tells the other agents when it comes online and when it
   shuts down;
 - the rule that specification is interactive and runs in the foreground;
@@ -56,6 +58,8 @@ Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
 | label names | `claimed`, the lifecycle labels, `blocked`, `fast-track`, `ops` (rename them if you like) |
 | `{NOTIFY_CHANNEL}` | how one role tells another a ticket is ready |
 | `{RESTART_PATHS}` | the paths whose change needs a rebuild, pull or restart, and which are deployed automatically |
+| `{HEARTBEAT_MINUTES}` (optional, 10) | how often a session holding `claimed` refreshes its heartbeat; stale after three times this |
+| `{WIP_LIMITS}` (optional) | the most tickets at `in progress` and at `in review` at once |
 | `{REVIEW_COMMAND}` (optional) | a correctness and security pass the `reviewer` runs over each PR |
 | `{TEST_COMMAND}`, `{PR_COMMAND}` | the commands that run the tests and open and merge a pull request |
 

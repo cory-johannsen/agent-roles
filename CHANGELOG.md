@@ -3,6 +3,15 @@
 Both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the version; change
 them together. Each release is tagged `vX.Y.Z`.
 
+## 2.1.0
+- Resilience. Sessions holding `claimed` keep a `Heartbeat` comment; the `dispatcher` recovers stale
+  claims (after 3 x `{HEARTBEAT_MINUTES}`, default 10) without discarding work, and escalates a
+  second recovery to the owner. `P0`-`P3` priorities order the queue, optional `{WIP_LIMITS}` caps
+  `in progress` and `in review`, the `dispatcher` posts a status report on the `factory` ticket, and
+  a new `dispatcher` can take over from a dead one.
+- Additive: new settings and labels are optional. A session that does not post heartbeats has its
+  claims recovered after 3 x the interval. See `docs/migration-2.1.0.md`.
+
 ## 2.0.0
 - **Breaking:** quality gate. New `reviewer` role (`agent-roles:reviewer`) and `in review` lifecycle
   stage between `in progress` and `verification`. A `worker` no longer merges its own PR: it opens

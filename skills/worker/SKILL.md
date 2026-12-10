@@ -31,3 +31,4 @@ of the `worker` role.
     to the same PR and returns the ticket to `in review`. Filing the `ops` ticket and the other
     post-merge duties belong to the `reviewer`.
   - `worker`s notify the `dispatcher` when they come online and are ready to take tickets
+  - While it holds `claimed` it keeps its heartbeat (see Heartbeats in the core).

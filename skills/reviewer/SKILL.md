@@ -36,3 +36,4 @@ of the `reviewer` role.
   - There may be multiple `reviewer`s, named `reviewer-{#}`; `claimed` keeps each ticket with one.
   - `reviewer`s notify the `dispatcher` when they come online and are ready to review, and notify
     the `worker` of a request for changes.
+  - While it holds `claimed` it keeps its heartbeat (see Heartbeats in the core).
