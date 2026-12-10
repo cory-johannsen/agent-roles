@@ -7,7 +7,7 @@ description: >-
     label (`in spec`, `spec`, `in planning`, `planned`, `in progress`) on a
     ticket. Covers who may run specification interactively, when to
     hand off between roles, announcing that a role is online or shutting down, and how `claimed`/lifecycle labels and the ticket
-    assignee must track active work.
+    assignee must track active work. Shared core: each role's own rules are in its role skill.
 ---
 # Agent Roles & Issue Lifecycle
 
@@ -214,115 +214,18 @@ agents in the project, automatically, without waiting to be asked, through `{NOT
   silently dropped, and does not stop the agent from starting or shutting down.
 - Announcements carry no ticket content beyond the ticket number and state, and no credentials.
 
-- `reporter` reports new issues into `{TRACKER}` and optionally performs diagnostics to collect and attach relevant data.
-  - `reporter`s notify the `specifier`s (through `{NOTIFY_CHANNEL}`) when a ticket is ready for specification
-  - When the owner's OK to fast-track covers a ticket the `reporter` files (explicitly, or a
-    standing OK such as the one for bugs), the `reporter` applies the `fast-track` label right
-    after filing it (create the label if missing), verifies it took, and sends the ticket
-    number to the `dispatcher` in the first line instead of asking for a spec. Otherwise the
-    ticket goes to the `specifier` as before.
-  - A project may ask a `reporter` to check its scheduled or post-merge test runs for failures
-    when a session starts, and to file a ticket per failed run with the failing test and the
-    data needed to reproduce it, unless a ticket for that failure already exists.
-- `specifier` writes and commits specifications for issues (under the project's specs
-  directory, through a PR) and attaches their paths to the tickets.
-  - Specification is an interactive process with the owner and **always runs in the
-    foreground**:
-    Never delegate spec work to a background subagent, workflow, scheduled task, or
-    remote/cloud agent, and never run it unattended. Read-only research subagents
-    (e.g. searching the codebase) are fine, but the conversation and every
-    decision stay in the foreground session.
-    Ask the owner one question at a time about intent, constraints and every
-    modeling or design choice; don't fill gaps with assumptions. Present the
-    design in sections and get approval for each before writing the spec.
-  - The written spec needs the owner's explicit approval before its PR is opened, unless the
-    owner has waived that approval.
-    If the owner isn't available to answer, stop and leave the issue at
-    `in spec` (still `claimed`) with a comment listing the open questions,
-    rather than guessing — this is the one explicit exception to the
-    general "release `claimed` when you stop actively working an issue"
-    rule in the Issue status section above.
-  - Every spec has an **Architecture impact** section: "none", or the architecture
-    documents that change, when the project keeps such documents.
-  - Every spec also has a **Deployment impact** section: "none", or the containers and hosts
-    that need a rebuild, pull or restart (see "A change that needs a restart produces an
-    `ops` ticket" above).
-  - `specifier`s notify `planner`s when a ticket has been fully spec'ed and is ready for planning.
-- `planner` generates and commits implementation plans from specifications and attaches them to the tickets
-  - A plan whose spec's Architecture impact is not "none" has a task that updates the named
-    architecture documents, and its gate lists the check that keeps them in step with the code.
-  - A plan carries its spec's **Deployment impact** over, and its gate names it.
-  - `planner`s notify `specifier`s when they come online and are ready to receive tickets
-  - `planner`s notify the `dispatcher` when plans are completed
-- `dispatcher` manages the queue of planned tickets and dispatches them to `worker`s.  The `dispatcher`
-  is responsible for ensuring the `worker`s do not collide.
-  - exactly one `dispatcher` is allowed to run
-  - `dispatcher`s initialize their queue from planned tickets that are not claimed
-  - `dispatcher`s notify `planner`s when they come online and are ready to dispatch tickets
-  - `dispatcher`s notify `worker`s of tickets to implement
-  - `dispatcher`s route `ops` tickets automatically. Every unclaimed `ops` ticket (an `ops` ticket
-    skips spec and planning; see Lifecycle transitions) goes to the `ops-verifier`, a `verifier`
-    session that takes only `ops` and `verification` tickets, as soon as the dispatcher sees it
-    filed or finds it, without waiting for the owner. The dispatcher first checks the ticket
-    carries the `ops` kind label (adding it if a worker left it off) and that no session has
-    claimed it. A change to the owner's own machines still needs the
-    owner's go-ahead, which the `ops-verifier` asks for. With no `ops-verifier` online the
-    dispatcher tells the owner and does not hand the ticket to a `worker`. An `ops` ticket found
-    by the `fast-track` poll below follows this rule, not the `worker` routing.
-  - `dispatcher`s watch for fast-tracked tickets automatically, without waiting to be told.
-    At startup, and then on a recurring poll (a scheduled check every few minutes, so
-    it keeps running while the dispatcher is otherwise idle), the dispatcher lists open issues
-    labelled `fast-track` that are not
-    `claimed` and not `blocked`, and adds each to the queue. It dispatches each to the
-    highest-priority free `worker` that does not collide with work in progress, and sends the
-    ticket number in the first line of the message, as for any other dispatch. The dispatcher
-    does not wait for the owner or for a spec or plan, and does not apply `claimed` itself: the
-    `worker` does (see the `fast-track` rule above). A reporter's message about a fast-tracked
-    ticket is a prompt to poll now, not a precondition. A `fast-track` ticket that carries a
-    `needs-input` label, or whose text needs an owner decision, goes to the owner first.
-- `worker` executes implementation plans and PRs the resulting changes into the repository.
-  - Work happens in an isolated working copy (a git worktree or a clone), never in a checkout
-    other sessions share; set it up and run `{TEST_COMMAND}` as the project says.
-  - A `worker` also takes `fast-track` tickets from the `dispatcher`: it re-reads the labels
-    right before claiming (another session may have claimed the ticket), then applies `claimed`
-    and `in progress` and removes `fast-track` in one turn. The ticket text is the plan; the
-    `worker` still uses the Superpowers skills and follows the project's rules for tests, PRs
-    and `{PR_COMMAND}`.
-  - There may be multiple `worker`s in which case they will be named using the pattern `worker-{#}` where # is the index of the `worker`.
-    - The index indicates relative priority; higher values are lower priority, lower values are higher priority.
-  - A PR that changes the architecture (a new package, abstraction, data-flow step or
-    subsystem) updates the architecture documents the plan names in the same PR, and the check
-    that keeps them in step with the code passes. Updating them after the merge does not count.
-  - A `worker` (or any role) fixing a test failure exposed by a randomized or scheduled run
-    pins the failing input as a regression example naming the ticket, and adds a regression
-    test; it never loosens the check or skips the test.
-  - Right after its PR merges, a `worker` whose change needs a container restart (see "A change
-    that needs a restart produces an `ops` ticket" above) files the `ops` ticket, merges the PR
-    with no closing keyword, comments the ticket's number on the original ticket and moves the
-    original to `verification` instead of closing it.
-  - `worker`s notify the `dispatcher` when they come online and are ready to take tickets
 
-- `verifier` closes out tickets at `verification` (PR merged, live test pending)
-  by verifying them with the owner. A ticket at `verification` for a restart
-  (see "A change that needs a restart produces an `ops` ticket" above) is closed when its
-  `ops` ticket is done and the new version is confirmed live.
-  - Verification is interactive and runs in the foreground. Work one ticket at a time:
-    claim it (`claimed`), state what to check and the expected result, run what can be run,
-    and ask the owner only for what needs a human (visual checks, judgement calls).
-  - Process a ticket automatically, without asking, whenever no human is needed to decide:
-    the check is mechanical (run the command, test, tool or script from the ticket or
-    spec and compare against the stated expected result, or confirm the merged code and CI
-    state). If it passes, comment the evidence (command and output) and close the ticket.
-    Anything ambiguous, failing, or needing the owner's eyes goes to the owner.
-  - On a pass: comment the result, close the ticket, remove `verification` and `claimed`, then
-    clear `blocked` on dependents as described under Lifecycle transitions.
-  - On a fail: remove `verification`, keep the ticket open, comment what failed, and re-claim
-    it as `in progress` (or leave it `planned` for a `worker` if no session continues now).
-    File a separate `bug` for a distinct defect the check turned up.
-  - Release `claimed` when the session stops working a ticket, as for every role. A ticket the
-    owner has not answered stays at `verification`, unclaimed, with a comment listing what is
-    needed.
-  - A `verifier` edits no source files; fixes go through a `worker`.
-  - `verifier`s notify the `dispatcher` when a failed ticket needs a worker.
+## Role index
+Each role has its own skill. After this skill, load the skill for your assigned role; it holds
+that role's rules and nothing else. Hand-off, online and shutting-down messages use the formats
+in `templates/messages.md`.
+
+- `reporter` (`agent-roles:reporter`): files tickets, attaches diagnostics, fast-tracks.
+- `specifier` (`agent-roles:specifier`): writes specifications with the owner.
+- `planner` (`agent-roles:planner`): writes implementation plans from specifications.
+- `dispatcher` (`agent-roles:dispatcher`): queues tickets and sends them to workers; routes `ops` tickets.
+- `worker` (`agent-roles:worker`): implements tickets and merges their PRs; files `ops` tickets.
+- `verifier` (`agent-roles:verifier`): closes tickets at `verification`; the `ops-verifier` is a
+  `verifier` that takes only `ops` and `verification` tickets.
 
 `reporter`, `dispatcher` and `verifier` have no architecture-documentation duty.

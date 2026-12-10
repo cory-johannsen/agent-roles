@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Consistency check for the agent-roles plugin. Exits non-zero on the first kind of failure it finds.
+set -u
+cd "$(dirname "$0")/.."
+fail=0
+err() { echo "FAIL: $*" >&2; fail=1; }
+
+core=skills/roles/SKILL.md
+for role in $(grep -oE '^- `[a-z-]+` \(`agent-roles:[a-z-]+`\)' "$core" | sed -E 's/^- `([a-z-]+)`.*/\1/'); do
+  [ -f "skills/$role/SKILL.md" ] || err "role '$role' is in the role index but skills/$role/SKILL.md is missing"
+  grep -q 'Load `agent-roles:roles` first' "skills/$role/SKILL.md" 2>/dev/null \
+    || err "skills/$role/SKILL.md lacks the load-the-core instruction"
+done
+[ -n "$(grep -E '^- `[a-z-]+` \(`agent-roles:' "$core")" ] || err "no role index found in $core"
+
+for f in skills/*/SKILL.md; do
+  dir=$(basename "$(dirname "$f")")
+  name=$(sed -n 's/^name: *//p' "$f" | head -1)
+  [ "$name" = "$dir" ] || err "$f: frontmatter name '$name' differs from folder '$dir'"
+done
+
+v1=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)
+v2=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' .claude-plugin/marketplace.json | head -1)
+[ "$v1" = "$v2" ] || err "plugin.json version '$v1' differs from marketplace.json version '$v2'"
+grep -q "^## $v1\$" CHANGELOG.md || err "CHANGELOG.md has no '## $v1' heading"
+
+[ $fail -eq 0 ] && echo "ok"
+exit $fail
