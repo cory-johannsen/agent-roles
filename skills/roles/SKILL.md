@@ -6,7 +6,7 @@ description: >-
     deciding whether to apply or release the `claimed` label or a lifecycle
     label (`in spec`, `spec`, `in planning`, `planned`, `in progress`, `in review`) on a
     ticket. Covers who may run specification interactively, when to
-    hand off between roles, announcing that a role is online or shutting down, and how `claimed`/lifecycle labels and the ticket
+    hand off between roles, announcing that a role is online or shutting down, heartbeats on claimed tickets and recovery of stale claims, and how `claimed`/lifecycle labels and the ticket
     assignee must track active work. Shared core: each role's own rules are in its role skill.
 ---
 # Agent Roles & Issue Lifecycle
@@ -28,7 +28,8 @@ agent instructions file. The rest of this skill refers to them by the names in b
   skill or a ticket).
 - Label names: `{LABEL_CLAIMED}` (this skill says `claimed`), the lifecycle labels (`in spec`,
   `spec`, `in planning`, `planned`, `in progress`, `in review`, `verification`), and the flag
-  labels (`blocked`, `fast-track`, `needs-input`) and kind labels (for example `ops`). A project may rename them; the
+  labels (`blocked`, `fast-track`, `needs-input`, `stale-recovered`), the priority labels
+  (`P0`, `P1`, `P2`, `P3`), the `factory` label and kind labels (for example `ops`). A project may rename them; the
   meanings stay.
 - `{NOTIFY_CHANNEL}`: how one role tells another a ticket is ready, and how every role
   announces that it is online or shutting down (a message to a named session, a tracker
@@ -40,6 +41,10 @@ agent instructions file. The rest of this skill refers to them by the names in b
 - `{TEST_COMMAND}` and `{PR_COMMAND}`: the commands that run the project's tests and open and
   merge a pull request, and the project's rules for them (signed commits, automerge, required
   checks).
+- `{HEARTBEAT_MINUTES}` (optional, default 10): how often a session holding `claimed` refreshes
+  its heartbeat; a claim is stale after three times this.
+- `{WIP_LIMITS}` (optional, default none): the most tickets allowed at `in progress` and at
+  `in review` at once.
 - Any standing approvals from the owner (for example "bugs may be fast-tracked without asking").
 
 ## Issue status
@@ -118,6 +123,26 @@ Ownership and state are tracked by two kinds of label:
   exception is the blocked-specifier case in the Agent Roles section
   below: `claimed` stays on while an issue sits at `in spec` waiting on
   the owner to answer open questions.
+
+### Heartbeats
+A session that holds `claimed` shows it is alive, so a dead session's ticket can be recovered.
+- It keeps exactly one comment on the ticket headed `Heartbeat`, created when it claims and
+  edited in place after that (format in `templates/messages.md`): role, session name, UTC time,
+  state, and the branch or PR when there is one.
+- It refreshes the comment at least every `{HEARTBEAT_MINUTES}`.
+- A claim is **stale** when its heartbeat is older than three times `{HEARTBEAT_MINUTES}`, or
+  when no heartbeat has appeared that long after `claimed` was applied.
+- State `waiting-on-owner` marks a claim as not stale: a `specifier` waiting at `in spec`, or a
+  `verifier` waiting for a human. Such a claim is never recovered; the status report lists it
+  with its age.
+- When the session releases `claimed` it sets the heartbeat state to `released`.
+- The `dispatcher` recovers stale claims (see its skill). The next session to claim a recovered
+  ticket reads the last heartbeat and resumes from the branch or PR it names.
+
+### Priorities
+A ticket may carry one of `P0`, `P1`, `P2`, `P3`; a ticket with none counts as `P2`. The
+`dispatcher` orders its queue by priority, then oldest first. A priority never overrides
+`blocked`, `claimed` or the WIP limits.
 
 ### Lifecycle transitions
 - Apply `in spec` (create it if missing) when you start writing the spec.
@@ -235,7 +260,8 @@ in `templates/messages.md`.
 - `reporter` (`agent-roles:reporter`): files tickets, attaches diagnostics, fast-tracks.
 - `specifier` (`agent-roles:specifier`): writes specifications with the owner.
 - `planner` (`agent-roles:planner`): writes implementation plans from specifications.
-- `dispatcher` (`agent-roles:dispatcher`): queues tickets and sends them to workers; routes `ops` tickets.
+- `dispatcher` (`agent-roles:dispatcher`): queues tickets by priority and sends them to workers;
+  routes `ops` tickets; recovers stale claims; keeps WIP limits; posts the status report.
 - `worker` (`agent-roles:worker`): implements tickets and opens their PRs; moves them to `in review`.
 - `reviewer` (`agent-roles:reviewer`): reviews every PR against the spec and plan, merges it, and
   files `ops` tickets.

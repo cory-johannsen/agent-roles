@@ -31,3 +31,4 @@ of the `verifier` role.
     needed.
   - A `verifier` edits no source files; fixes go through a `worker`.
   - `verifier`s notify the `dispatcher` when a failed ticket needs a worker.
+  - While it holds `claimed` it keeps its heartbeat (see Heartbeats in the core).

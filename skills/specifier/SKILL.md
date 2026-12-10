@@ -33,3 +33,4 @@ of the `specifier` role.
     that need a rebuild, pull or restart (see "A change that needs a restart produces an
     `ops` ticket" above).
   - `specifier`s notify `planner`s when a ticket has been fully spec'ed and is ready for planning.
+  - While it holds `claimed` it keeps its heartbeat (see Heartbeats in the core).

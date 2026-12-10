@@ -17,3 +17,22 @@ In review (worker to reviewer):
 
 Changes requested (reviewer to worker):
     #<n> changes requested: review round <k>, see comment
+
+Heartbeat (one comment per claimed ticket, edited in place; also the dispatcher's on the `factory` ticket):
+    Heartbeat
+    role: <role> (<session name>)
+    time: <UTC, ISO 8601>
+    state: working | waiting-on-owner | released
+    branch/PR: <branch or link, when there is one>
+
+Stale claim recovered (comment on the ticket):
+    Recovered stale claim: last heartbeat <time> by <session>; no answer within <n> minutes.
+    Label left at <lifecycle label>; resume from <branch/PR>.
+
+Status report (comment on the `factory` ticket):
+    Status <UTC date>
+    stages: <stage>: <count> ...
+    claims: #<n> <role> <age> ...
+    attention: stale #..., needs-input #..., waiting-on-owner #... (age)
+    review rounds: #<n> round <k> ...
+    last 7 days: <closed or verification count>
