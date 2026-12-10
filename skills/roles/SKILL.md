@@ -47,6 +47,8 @@ agent instructions file. The rest of this skill refers to them by the names in b
   `in review` at once.
 - Any standing approvals from the owner (for example "bugs may be fast-tracked without asking").
 
+To set a project up (wrapper skill, labels, validation), use `agent-roles:setup`.
+
 ## Issue status
 A ticket's tracked status must always reflect the true current state
 of the work, not just be updated at the end of a session or a chunk.

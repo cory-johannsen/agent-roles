@@ -1,7 +1,7 @@
 {
   "name": "agent-roles",
   "description": "Named agent roles (reporter, specifier, planner, dispatcher, worker, verifier) and a ticket lifecycle for projects where several AI agent sessions work one issue tracker.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": { "name": "Cory Johannsen" },
   "homepage": "https://github.com/cory-johannsen/agent-roles",
   "repository": "https://github.com/cory-johannsen/agent-roles",
