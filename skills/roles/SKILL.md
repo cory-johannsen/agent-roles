@@ -2,9 +2,9 @@
 name: roles
 description: >-
     Use when acting as, or coordinating with, a reporter, specifier, planner,
-    dispatcher, worker, or verifier agent on a project's ticket pipeline, or when
+    dispatcher, worker, reviewer, or verifier agent on a project's ticket pipeline, or when
     deciding whether to apply or release the `claimed` label or a lifecycle
-    label (`in spec`, `spec`, `in planning`, `planned`, `in progress`) on a
+    label (`in spec`, `spec`, `in planning`, `planned`, `in progress`, `in review`) on a
     ticket. Covers who may run specification interactively, when to
     hand off between roles, announcing that a role is online or shutting down, and how `claimed`/lifecycle labels and the ticket
     assignee must track active work. Shared core: each role's own rules are in its role skill.
@@ -27,14 +27,16 @@ agent instructions file. The rest of this skill refers to them by the names in b
   pull requests (its API or CLI, and where the credentials live; the credentials never go in a
   skill or a ticket).
 - Label names: `{LABEL_CLAIMED}` (this skill says `claimed`), the lifecycle labels (`in spec`,
-  `spec`, `in planning`, `planned`, `in progress`, `verification`), and the flag labels
-  (`blocked`, `fast-track`) and kind labels (for example `ops`). A project may rename them; the
+  `spec`, `in planning`, `planned`, `in progress`, `in review`, `verification`), and the flag
+  labels (`blocked`, `fast-track`, `needs-input`) and kind labels (for example `ops`). A project may rename them; the
   meanings stay.
 - `{NOTIFY_CHANNEL}`: how one role tells another a ticket is ready, and how every role
   announces that it is online or shutting down (a message to a named session, a tracker
   comment, a chat channel).
 - `{RESTART_PATHS}`: the list of paths whose change needs a service or container rebuild, pull
   or restart to take effect, and which of them the project deploys automatically.
+- `{REVIEW_COMMAND}` (optional): a command the `reviewer` runs for a correctness and security
+  pass over a PR; its findings block approval.
 - `{TEST_COMMAND}` and `{PR_COMMAND}`: the commands that run the project's tests and open and
   merge a pull request, and the project's rules for them (signed commits, automerge, required
   checks).
@@ -59,7 +61,10 @@ Ownership and state are tracked by two kinds of label:
 - A lifecycle label saying what the work is doing. Issues move through a
   strict, sequential lifecycle that agents must not skip or bypass:
   `in spec` → `spec` → `in planning` → `planned` → `in progress` →
-  `verification` (when a live test is still needed) → ticket closed.
+  `in review` → `verification` (when a live test is still needed) → ticket closed.
+  `in review` is a ticket whose PR is open and waits for, or is under, review by a `reviewer`;
+  every ticket that produces a PR passes through it, `fast-track` tickets included. `ops`
+  tickets have no PR and never enter it.
   `verification` is a ticket whose change has merged but still waits for a live test or for its
   `ops` ticket; it stays open until that is confirmed. `blocked` marks a ticket whose
   **Depends on:** line names another ticket that is still unresolved; it sits alongside the
@@ -86,7 +91,7 @@ Ownership and state are tracked by two kinds of label:
     needing a spec or plan loses `fast-track`.
   - `blocked` still applies: a `blocked` ticket is not dispatched, even with `fast-track`.
   - **Every `ops` ticket also carries `fast-track`**, because it skips spec and planning and is
-    always ready for dispatch. Whoever files it (a `worker` after a merge, a `reporter`, the
+    always ready for dispatch. Whoever files it (a `reviewer` after a merge, a `reporter`, the
     owner) applies `ops` and `fast-track` together, and verifies both took. The `dispatcher`
     adds a missing `fast-track` when it finds an unclaimed `ops` ticket. A session that takes
     an `ops` ticket removes `fast-track` when it claims it (`claimed` and `in progress`), as a
@@ -129,16 +134,23 @@ Ownership and state are tracked by two kinds of label:
   same turn.
 - Apply `claimed` again when a `worker` session picks up a `planned`
   issue to implement it, and apply the `in progress` label (create it if
-  missing) in that same turn, removing `planned`. Unlike `specifier`/
-  `planner`, a worker holds `claimed` and `in progress` (and the
-  assignee) until its PR merges — opening a PR for review, or a session
-  otherwise pausing mid-implementation, does not release `claimed` or
-  remove `in progress`. When the PR merges, either the ticket closes, or
-  it moves to `verification` (remove `in progress` and
-  `claimed`, keep it open, and merge with no closing keyword so the ticket does not close
-  itself); release `claimed` then in either case.
+  missing) in that same turn, removing `planned`. A worker holds `claimed` and `in progress`
+  (and the assignee) while it implements; a session otherwise pausing mid-implementation does
+  not release `claimed` or remove `in progress`. When the worker opens its PR it applies
+  `in review` (create it if missing), removes `in progress` and `claimed`, and notifies a
+  `reviewer`: a worker never merges its own PR, and a ticket with an open PR is at `in review`.
+- A `reviewer` claims a ticket at `in review` (re-reading the labels first) and holds `claimed`
+  for the length of one review. On **approve** it merges the PR, and then either the ticket
+  closes, or it moves to `verification` (remove `in review` and `claimed`, keep it open, and
+  merge with no closing keyword so the ticket does not close itself); release `claimed` then in
+  either case. On **request changes** it comments the findings, removes `in review`, applies
+  `in progress`, releases `claimed` and notifies the `worker`, which re-claims the ticket as
+  `in progress`, pushes fixes to the same PR and returns the ticket to `in review`. Each
+  request-changes comment begins `Review round <k>`. After the round 3 comment the ticket is not
+  sent back: the `reviewer` applies `needs-input`, leaves the ticket at `in review`, unclaimed,
+  with a comment listing the unresolved points, and tells the owner.
 - Clear `blocked` as soon as a ticket's dependencies clear. Whenever a PR merges and its ticket
-  closes or moves to `verification`, the agent that merged it finds every open issue whose
+  closes or moves to `verification`, the `reviewer` that merged it finds every open issue whose
   **Depends on:** line names that ticket, re-checks all of that issue's dependencies, reads the
   issue's plan for any gate beyond the **Depends on:** line, removes `blocked` from those with
   nothing unresolved left, and comments that it was unblocked by the ticket.
@@ -160,18 +172,18 @@ or the containers and hosts that need a rebuild, pull or restart, by `{RESTART_P
 specifier fills it in the spec, the planner carries it into the plan, and the plan's gate names
 it. A spec for a change under the listed paths that says "none" is an error found at review.
 
-**Who files the ops ticket, and when.** The `worker` files it right after its PR merges,
-because it then has the merged commit. A `worker` also files one when the change turns out to
-need a restart the plan did not name. The ticket:
+**Who files the ops ticket, and when.** The `reviewer` files it right after it merges the PR,
+because it then has the merged commit. A `worker` or `reviewer` also files one when the change
+turns out to need a restart the plan did not name. The ticket:
 - is kind `ops` and claimed by nobody until someone takes it;
 - names the PR, the original ticket and the merged commit;
 - names the containers and hosts and what to run (pull, restart, a command, a config change);
 - says how to confirm the new version is live (the commit the service reports, the image tag, a
   health check).
 
-**Linking and closing.** The `worker` merges the PR with no closing keyword and comments the
+**Linking and closing.** The `reviewer` merges the PR with no closing keyword and comments the
 ops ticket's number on the original ticket. The original ticket goes to `verification` (remove
-`in progress` and `claimed`, keep it open) and stays there until the ops ticket is done and the
+`in review` and `claimed`, keep it open) and stays there until the ops ticket is done and the
 new version is confirmed live; then the `verifier` closes it. A ticket whose PR needs no restart
 closes as before.
 
@@ -224,7 +236,9 @@ in `templates/messages.md`.
 - `specifier` (`agent-roles:specifier`): writes specifications with the owner.
 - `planner` (`agent-roles:planner`): writes implementation plans from specifications.
 - `dispatcher` (`agent-roles:dispatcher`): queues tickets and sends them to workers; routes `ops` tickets.
-- `worker` (`agent-roles:worker`): implements tickets and merges their PRs; files `ops` tickets.
+- `worker` (`agent-roles:worker`): implements tickets and opens their PRs; moves them to `in review`.
+- `reviewer` (`agent-roles:reviewer`): reviews every PR against the spec and plan, merges it, and
+  files `ops` tickets.
 - `verifier` (`agent-roles:verifier`): closes tickets at `verification`; the `ops-verifier` is a
   `verifier` that takes only `ops` and `verification` tickets.
 

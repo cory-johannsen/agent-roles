@@ -15,6 +15,8 @@ of the `dispatcher` role.
   - `dispatcher`s initialize their queue from planned tickets that are not claimed
   - `dispatcher`s notify `planner`s when they come online and are ready to dispatch tickets
   - `dispatcher`s notify `worker`s of tickets to implement
+  - `dispatcher`s notify `reviewer`s when they come online, and a ticket at `in review` is never
+    offered to a `worker`
   - `dispatcher`s route `ops` tickets automatically. Every unclaimed `ops` ticket (an `ops` ticket
     skips spec and planning; see Lifecycle transitions) goes to the `ops-verifier`, a `verifier`
     session that takes only `ops` and `verification` tickets, as soon as the dispatcher sees it

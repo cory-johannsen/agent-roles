@@ -3,8 +3,9 @@
 A skill that gives AI coding agents named roles and a ticket lifecycle, for projects where several
 agent sessions work one issue tracker at the same time.
 
-The roles are `reporter`, `specifier`, `planner`, `dispatcher`, `worker` and `verifier`. A ticket
-moves `in spec` → `spec` → `in planning` → `planned` → `in progress` → `verification` → closed, and
+The roles are `reporter`, `specifier`, `planner`, `dispatcher`, `worker`, `reviewer` and `verifier`.
+A ticket moves `in spec` → `spec` → `in planning` → `planned` → `in progress` → `in review` →
+`verification` → closed, and
 a `claimed` label says that a session is working on it right now. The skill tells each role what it
 may do, when it hands a ticket to the next role, and how the labels must track the real state of the
 work so that concurrent sessions do not collide.
@@ -28,7 +29,7 @@ harness at `skills/` (the folder containing the skill folders).
 | Skill | Holds |
 | --- | --- |
 | `agent-roles:roles` | the shared core: configuration, lifecycle, `claimed` rules, restart/`ops` rule, presence, role index |
-| `agent-roles:reporter`, `specifier`, `planner`, `dispatcher`, `worker`, `verifier` | the rules of that one role; each loads the core first |
+| `agent-roles:reporter`, `specifier`, `planner`, `dispatcher`, `worker`, `reviewer`, `verifier` | the rules of that one role; each loads the core first |
 
 Templates sit beside their skill: spec, plan, ops ticket, verification record and message formats.
 Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
@@ -55,6 +56,7 @@ Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
 | label names | `claimed`, the lifecycle labels, `blocked`, `fast-track`, `ops` (rename them if you like) |
 | `{NOTIFY_CHANNEL}` | how one role tells another a ticket is ready |
 | `{RESTART_PATHS}` | the paths whose change needs a rebuild, pull or restart, and which are deployed automatically |
+| `{REVIEW_COMMAND}` (optional) | a correctness and security pass the `reviewer` runs over each PR |
 | `{TEST_COMMAND}`, `{PR_COMMAND}` | the commands that run the tests and open and merge a pull request |
 
 Credentials never go in the skill or in a ticket.

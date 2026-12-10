@@ -1,7 +1,7 @@
 ---
 name: worker
 description: >-
-    Use when acting as a worker agent (worker-N): implementing a planned or fast-track ticket in an isolated working copy, opening and merging its PR, and filing the ops ticket. Load agent-roles:roles first.
+    Use when acting as a worker agent (worker-N): implementing a planned or fast-track ticket in an isolated working copy, opening its PR and moving the ticket to in review. Load agent-roles:roles first.
 ---
 # The worker role
 
@@ -25,8 +25,9 @@ of the `worker` role.
   - A `worker` (or any role) fixing a test failure exposed by a randomized or scheduled run
     pins the failing input as a regression example naming the ticket, and adds a regression
     test; it never loosens the check or skips the test.
-  - Right after its PR merges, a `worker` whose change needs a container restart (see "A change
-    that needs a restart produces an `ops` ticket" above) files the `ops` ticket, merges the PR
-    with no closing keyword, comments the ticket's number on the original ticket and moves the
-    original to `verification` instead of closing it.
+  - A `worker` stops at an opened PR and never merges it. It applies `in review`, removes
+    `in progress` and `claimed`, and notifies a `reviewer` (see `templates/messages.md`). When the
+    `reviewer` requests changes, the `worker` re-claims the ticket as `in progress`, pushes fixes
+    to the same PR and returns the ticket to `in review`. Filing the `ops` ticket and the other
+    post-merge duties belong to the `reviewer`.
   - `worker`s notify the `dispatcher` when they come online and are ready to take tickets
