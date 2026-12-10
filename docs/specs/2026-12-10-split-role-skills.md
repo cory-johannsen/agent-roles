@@ -1,6 +1,6 @@
 # Split the roles skill into per-role skills and add templates
 
-Status: draft, awaiting owner approval. Target release: 1.2.0.
+Status: approved by the owner. Target release: 1.2.0.
 
 ## Problem
 
@@ -99,4 +99,4 @@ None.
 
 ## Owner approval
 
-Pending.
+Approved by the owner on 2026-12-10.
