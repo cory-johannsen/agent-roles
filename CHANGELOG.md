@@ -3,6 +3,14 @@
 Both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the version; change
 them together. Each release is tagged `vX.Y.Z`.
 
+## 2.2.0
+- New `agent-roles:setup` skill: detects a project's settings and confirms each with the owner,
+  writes the project's wrapper skill (never overwriting an existing one), creates missing GitHub
+  labels after confirmation, and validates the result with `skills/setup/scripts/validate.sh`.
+  Other trackers get the wrapper and a label checklist.
+- `scripts/check.sh` checks that the label list and wrapper template cover the core's labels and
+  settings. Additive; no rule changes. See `docs/migration-2.2.0.md`.
+
 ## 2.1.0
 - Resilience. Sessions holding `claimed` keep a `Heartbeat` comment; the `dispatcher` recovers stale
   claims (after 3 x `{HEARTBEAT_MINUTES}`, default 10) without discarding work, and escalates a

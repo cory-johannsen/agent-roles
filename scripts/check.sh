@@ -21,6 +21,15 @@ for term in 'stale claims' 'priority' 'WIP_LIMITS' 'status report' 'takeover'; d
   grep -qi "$term" skills/dispatcher/SKILL.md || err "skills/dispatcher/SKILL.md does not name '$term'"
 done
 
+# The setup skill: labels cover what the core names, the wrapper template names every setting.
+[ -f skills/setup/SKILL.md ] || err "skills/setup/SKILL.md is missing"
+for l in claimed 'in spec' spec 'in planning' planned 'in progress' 'in review' verification blocked fast-track needs-input stale-recovered ops factory P0 P1 P2 P3; do
+  grep -qF "| \`$l\` |" skills/setup/labels.md || err "skills/setup/labels.md does not list label '$l'"
+done
+for s in $(sed -n '/^## Configuration/,/^## Issue status/p' "$core" | grep -oE '\{[A-Z_]+\}' | sort -u); do
+  grep -qF "$s" skills/setup/templates/wrapper.md || err "skills/setup/templates/wrapper.md does not name $s"
+done
+
 [ -n "$(grep -E '^- `[a-z-]+` \(`agent-roles:' "$core")" ] || err "no role index found in $core"
 
 for f in skills/*/SKILL.md; do

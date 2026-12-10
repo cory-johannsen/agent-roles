@@ -5,7 +5,7 @@
     {
       "name": "agent-roles",
       "description": "Named agent roles and a ticket lifecycle for concurrent AI agent sessions.",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "source": "./",
       "license": "MIT"
     }

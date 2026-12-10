@@ -29,6 +29,7 @@ harness at `skills/` (the folder containing the skill folders).
 | Skill | Holds |
 | --- | --- |
 | `agent-roles:roles` | the shared core: configuration, lifecycle, `claimed` rules, restart/`ops` rule, presence, role index |
+| `agent-roles:setup` | one-time project setup: wrapper skill, labels, validation |
 | `agent-roles:reporter`, `specifier`, `planner`, `dispatcher`, `worker`, `reviewer`, `verifier` | the rules of that one role; each loads the core first |
 
 Templates sit beside their skill: spec, plan, ops ticket, verification record and message formats.
@@ -47,6 +48,14 @@ Run `scripts/check.sh` to check that the skills, manifests and changelog agree.
 - the requirement that every role uses the Superpowers skills;
 - "a change that needs a restart produces an `ops` ticket", with a Deployment impact section in
   every spec and plan.
+
+## Setting up a project
+
+Run `agent-roles:setup` once in a project. It detects your test command, restart paths, tracker and
+PR commands and asks you to confirm each, writes `.claude/skills/<project>-roles/SKILL.md` (it never
+overwrites an existing one; it shows a diff), lists the missing labels and creates them on GitHub only
+after you confirm, and runs `skills/setup/scripts/validate.sh`. On other trackers it gives you the
+label list to create by hand.
 
 ## Configuration
 
