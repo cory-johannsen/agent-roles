@@ -11,3 +11,9 @@ Online:
 
 Shutting down:
     <role> shutting down (<name>): <"holding nothing" | "#<n> at <state>; branch <b>, PR <link>">
+
+In review (worker to reviewer):
+    #<n> in review: PR <link>
+
+Changes requested (reviewer to worker):
+    #<n> changes requested: review round <k>, see comment

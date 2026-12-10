@@ -11,6 +11,11 @@ for role in $(grep -oE '^- `[a-z-]+` \(`agent-roles:[a-z-]+`\)' "$core" | sed -E
   grep -q 'Load `agent-roles:roles` first' "skills/$role/SKILL.md" 2>/dev/null \
     || err "skills/$role/SKILL.md lacks the load-the-core instruction"
 done
+# The in review stage must be named in the core and in the skills that act on it.
+for f in skills/roles/SKILL.md skills/worker/SKILL.md skills/reviewer/SKILL.md skills/dispatcher/SKILL.md; do
+  grep -q 'in review' "$f" 2>/dev/null || err "$f does not name the 'in review' stage"
+done
+
 [ -n "$(grep -E '^- `[a-z-]+` \(`agent-roles:' "$core")" ] || err "no role index found in $core"
 
 for f in skills/*/SKILL.md; do

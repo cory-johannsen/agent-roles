@@ -3,6 +3,18 @@
 Both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the version; change
 them together. Each release is tagged `vX.Y.Z`.
 
+## 2.0.0
+- **Breaking:** quality gate. New `reviewer` role (`agent-roles:reviewer`) and `in review` lifecycle
+  stage between `in progress` and `verification`. A `worker` no longer merges its own PR: it opens
+  it, moves the ticket to `in review` and hands off. The `reviewer` checks conformance, tests and
+  CI, impact sections, and correctness and security, then merges or requests changes, and takes
+  over the post-merge duties (`ops` ticket, `verification` or close, unblocking, `main` fast-forward).
+  After 3 rounds of changes the ticket gets `needs-input` and goes to the owner.
+- New optional `{REVIEW_COMMAND}` setting, review and message templates, `scripts/check.sh` checks.
+- **Migrating:** run a `reviewer` session (without one, tickets stall at `in review`), create the
+  `in review` and `needs-input` labels, set `{REVIEW_COMMAND}` if you want it, and remove any worker
+  merge duties your wrapper skill restates. See `docs/migration-2.0.0.md`.
+
 ## 1.2.0
 - Split the role rules into one skill per role (`agent-roles:reporter`, `specifier`, `planner`,
   `dispatcher`, `worker`, `verifier`). `agent-roles:roles` stays as the shared core with a role
