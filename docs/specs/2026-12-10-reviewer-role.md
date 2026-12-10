@@ -1,6 +1,6 @@
 # Quality gates: a `reviewer` role and an `in review` stage
 
-Status: draft, awaiting owner approval. Target release: 2.0.0 (breaking).
+Status: approved by the owner. Target release: 2.0.0 (breaking).
 
 ## Problem
 
@@ -109,4 +109,4 @@ None.
 
 ## Owner approval
 
-Pending.
+Approved by the owner on 2026-12-10.
