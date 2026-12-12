@@ -51,7 +51,8 @@ of the `dispatcher` role.
     dispatching new tickets for that stage. A cap never unclaims, blocks or recovers tickets
     already in flight.
   - `dispatcher`s post a status report when asked, and at most once a day on their own, as a
-    comment on the single `factory` ticket (created, with the `factory` label, if missing). It is
+    comment on the single `factory` ticket (if it is missing, the `dispatcher` sends the `reporter` a File request for it, with the `factory` label and
+    never creates it itself). It is
     read-only: tickets per lifecycle stage; claim ages; stale, `needs-input` and
     `waiting-on-owner` tickets; review round counts; throughput over the last 7 days (tickets
     closed or moved to `verification`).

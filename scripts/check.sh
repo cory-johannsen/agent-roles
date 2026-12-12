@@ -30,6 +30,11 @@ for s in $(sed -n '/^## Configuration/,/^## Issue status/p' "$core" | grep -oE '
   grep -qF "$s" skills/setup/templates/wrapper.md || err "skills/setup/templates/wrapper.md does not name $s"
 done
 
+for f in skills/roles/SKILL.md skills/reporter/SKILL.md skills/reviewer/SKILL.md skills/worker/SKILL.md skills/dispatcher/SKILL.md; do
+  grep -qi 'file request' "$f" 2>/dev/null || err "$f does not name the File request"
+done
+grep -q 'File request' skills/roles/templates/messages.md || err "messages.md lacks the File request format"
+
 [ -n "$(grep -E '^- `[a-z-]+` \(`agent-roles:' "$core")" ] || err "no role index found in $core"
 
 for f in skills/*/SKILL.md; do

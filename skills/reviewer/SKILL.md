@@ -27,7 +27,7 @@ of the `reviewer` role.
     apply `in progress`, release `claimed`, and notify the `worker`. After the round 3 comment,
     apply `needs-input` instead, leave the ticket at `in review`, unclaimed, list the unresolved
     points and tell the owner.
-  - Post-merge duties (the `reviewer` holds the merged commit): file the `ops` ticket when the
+  - Post-merge duties (the `reviewer` holds the merged commit): send the `reporter` a File request for the `ops` ticket when the
     change needs a restart (see "A change that needs a restart produces an `ops` ticket" in the
     core), merge with no closing keyword in that case and move the ticket to `verification`,
     otherwise close it; comment the `ops` ticket's number on the original; clear `blocked` on
