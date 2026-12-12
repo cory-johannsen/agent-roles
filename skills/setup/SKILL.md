@@ -34,5 +34,11 @@ data anywhere, and no credentials go into the wrapper, the label list or any out
 5. **Validate** with `scripts/validate.sh <wrapper> [--no-tracker]`. It prints PASS or FAIL per
    item: the wrapper exists, loads the core and names every required setting, has no template
    placeholders left; on GitHub, `gh` is authenticated and every label exists.
-6. **Report** what was written, created and validated, and what the owner still has to do (for
+6. **Recommend worker permissions.** A `worker` that stops on a tool-permission prompt defeats
+   unattended dispatch. Tell the owner to run `worker` sessions with a permission mode or an
+   allowlist that covers the project's `{TEST_COMMAND}`, `{PR_COMMAND}`, `git` and tracker
+   commands (for Claude Code: `--permission-mode`, or `permissions.allow` in
+   `.claude/settings.json`), scoped to the worker's isolated working copy. Write nothing; the
+   owner chooses the mode.
+7. **Report** what was written, created and validated, and what the owner still has to do (for
    example start a `reviewer` and a `dispatcher` session, or create labels on another tracker).

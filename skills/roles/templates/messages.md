@@ -5,6 +5,8 @@ state, and no credentials.
 
 Hand-off:
     #<n> <state>: <one line, for example "spec ready for planning" or "implement now">
+A hand-off is acted on at once; the receiving session does not ask for confirmation (see the
+`worker` role for the exceptions).
 
 Online:
     <role> online (<name, for example worker-2>): ready for <what>
