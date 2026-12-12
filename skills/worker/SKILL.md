@@ -28,8 +28,9 @@ of the `worker` role.
   - A `worker` stops at an opened PR and never merges it. It applies `in review`, removes
     `in progress` and `claimed`, and notifies a `reviewer` (see `templates/messages.md`). When the
     `reviewer` requests changes, the `worker` re-claims the ticket as `in progress`, pushes fixes
-    to the same PR and returns the ticket to `in review`. Filing the `ops` ticket and the other
-    post-merge duties belong to the `reviewer`.
+    to the same PR and returns the ticket to `in review`. Requesting the `ops` ticket and the other
+    post-merge duties belong to the `reviewer`. A `worker` never creates a ticket: follow-up
+    work it finds goes to the `reporter` as a File request.
   - `worker`s notify the `dispatcher` when they come online and are ready to take tickets
   - A hand-off from the `dispatcher` (`#<n> <state>: implement now`) is an instruction, not a
     proposal. The `worker` starts at once: it does not reply asking the owner or the

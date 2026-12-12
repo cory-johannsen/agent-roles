@@ -10,6 +10,11 @@ rules and the presence announcements that this role follows. This skill holds on
 of the `reporter` role.
 
 - `reporter` reports new issues into `{TRACKER}` and optionally performs diagnostics to collect and attach relevant data.
+  - The `reporter` is the only role that creates tickets. It files what other roles ask for in a
+    File request (see `templates/messages.md`): `ops` tickets, the `factory` ticket, follow-up
+    work. It files with the labels the request names, checks first that an open ticket for the
+    same thing does not exist, and replies with the new number in the first line. The kind and
+    priority come from the request; it asks the owner when the request does not say.
   - `reporter`s notify the `specifier`s (through `{NOTIFY_CHANNEL}`) when a ticket is ready for specification
   - When the owner's OK to fast-track covers a ticket the `reporter` files (explicitly, or a
     standing OK such as the one for bugs), the `reporter` applies the `fast-track` label right

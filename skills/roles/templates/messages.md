@@ -8,6 +8,13 @@ Hand-off:
 A hand-off is acted on at once; the receiving session does not ask for confirmation (see the
 `worker` role for the exceptions).
 
+File request (any role to the reporter; the only way a ticket is created):
+    file request: <one-line title>
+    kind: <bug | feature | ops | factory | follow-up>; priority: <P0-P3, or none>
+    context: <originating ticket #<n>, PR link, merged commit, and what to do or check>
+Reply from the reporter:
+    #<new n> filed: for <requester>, from #<origin>
+
 Online:
     <role> online (<name, for example worker-2>): ready for <what>
 

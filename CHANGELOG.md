@@ -3,6 +3,12 @@
 Both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the version; change
 them together. Each release is tagged `vX.Y.Z`.
 
+## 2.3.0
+- **Behaviour change:** only the `reporter` creates tickets. Every other role (the `reviewer`'s
+  `ops` ticket, the `dispatcher`'s `factory` ticket, a `worker`'s follow-ups) sends the `reporter`
+  a File request and carries on. New message format in `templates/messages.md`. No new labels or
+  settings. See `docs/migration-2.3.0.md`.
+
 ## 2.2.1
 - A `worker` acts on a `dispatcher` hand-off at once, without asking for confirmation, and stops
   only when the ticket cannot be done as sent. `agent-roles:setup` now recommends a permission

@@ -199,9 +199,10 @@ or the containers and hosts that need a rebuild, pull or restart, by `{RESTART_P
 specifier fills it in the spec, the planner carries it into the plan, and the plan's gate names
 it. A spec for a change under the listed paths that says "none" is an error found at review.
 
-**Who files the ops ticket, and when.** The `reviewer` files it right after it merges the PR,
-because it then has the merged commit. A `worker` or `reviewer` also files one when the change
-turns out to need a restart the plan did not name. The ticket:
+**Who requests the ops ticket, and when.** The `reviewer` requests it right after it merges the PR,
+because it then has the merged commit. A `worker` or `reviewer` also requests one when the change
+turns out to need a restart the plan did not name. The `reporter` files it (see Ticket creation
+belongs to the `reporter`), from the request, which carries what follows. The ticket:
 - is kind `ops` and claimed by nobody until someone takes it;
 - names the PR, the original ticket and the merged commit;
 - names the containers and hosts and what to run (pull, restart, a command, a config change);
@@ -254,19 +255,28 @@ agents in the project, automatically, without waiting to be asked, through `{NOT
 - Announcements carry no ticket content beyond the ticket number and state, and no credentials.
 
 
+**Ticket creation belongs to the `reporter`.** No other role creates a ticket (an issue, or a
+tracker item of any kind), whatever the reason: follow-up work found mid-task, an `ops` ticket,
+the `factory` ticket, a failed run. It sends the `reporter` a *File request* (see
+`templates/messages.md`) through `{NOTIFY_CHANNEL}` and carries on; it does not wait for the
+ticket. The `reporter` files it with the labels the request names, and tells the requester the
+number. If no `reporter` is online, the requester tells the owner and still does not file it.
+Comments and label changes on existing tickets stay with the role that holds them.
+
 ## Role index
 Each role has its own skill. After this skill, load the skill for your assigned role; it holds
 that role's rules and nothing else. Hand-off, online and shutting-down messages use the formats
 in `templates/messages.md`.
 
-- `reporter` (`agent-roles:reporter`): files tickets, attaches diagnostics, fast-tracks.
+- `reporter` (`agent-roles:reporter`): the only role that files tickets (including `ops` and
+  `factory`, on request); attaches diagnostics, fast-tracks.
 - `specifier` (`agent-roles:specifier`): writes specifications with the owner.
 - `planner` (`agent-roles:planner`): writes implementation plans from specifications.
 - `dispatcher` (`agent-roles:dispatcher`): queues tickets by priority and sends them to workers;
   routes `ops` tickets; recovers stale claims; keeps WIP limits; posts the status report.
 - `worker` (`agent-roles:worker`): implements tickets and opens their PRs; moves them to `in review`.
 - `reviewer` (`agent-roles:reviewer`): reviews every PR against the spec and plan, merges it, and
-  files `ops` tickets.
+  requests `ops` tickets from the `reporter`.
 - `verifier` (`agent-roles:verifier`): closes tickets at `verification`; the `ops-verifier` is a
   `verifier` that takes only `ops` and `verification` tickets.
 
