@@ -31,4 +31,11 @@ of the `worker` role.
     to the same PR and returns the ticket to `in review`. Filing the `ops` ticket and the other
     post-merge duties belong to the `reviewer`.
   - `worker`s notify the `dispatcher` when they come online and are ready to take tickets
+  - A hand-off from the `dispatcher` (`#<n> <state>: implement now`) is an instruction, not a
+    proposal. The `worker` starts at once: it does not reply asking the owner or the
+    `dispatcher` to confirm, and does not wait for a go-ahead. It stops to ask only when the
+    ticket cannot be done as sent (already `claimed`, `blocked`, wrong role, or text that needs
+    an owner decision), and then says why in its reply to the `dispatcher`. This rule covers the
+    hand-off only; the owner's go-ahead for an `ops` change and the other owner decisions in the
+    core still apply.
   - While it holds `claimed` it keeps its heartbeat (see Heartbeats in the core).

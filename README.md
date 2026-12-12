@@ -57,6 +57,14 @@ overwrites an existing one; it shows a diff), lists the missing labels and creat
 after you confirm, and runs `skills/setup/scripts/validate.sh`. On other trackers it gives you the
 label list to create by hand.
 
+## Unattended workers
+
+A `worker` treats a `dispatcher` hand-off as an instruction and starts without asking for
+confirmation. Tool-permission prompts are a separate matter that the plugin cannot change: run
+`worker` sessions with a permission mode or allowlist that covers the project's tests, `git`,
+PR and tracker commands (Claude Code: `--permission-mode`, or `permissions.allow` in
+`.claude/settings.json`), and keep them in isolated working copies. `agent-roles:setup` reminds you.
+
 ## Configuration
 
 `skills/roles/SKILL.md` has a **Configuration** section. A project supplies:

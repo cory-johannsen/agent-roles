@@ -3,6 +3,11 @@
 Both `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` carry the version; change
 them together. Each release is tagged `vX.Y.Z`.
 
+## 2.2.1
+- A `worker` acts on a `dispatcher` hand-off at once, without asking for confirmation, and stops
+  only when the ticket cannot be done as sent. `agent-roles:setup` now recommends a permission
+  mode or allowlist for `worker` sessions. No label or setting changes.
+
 ## 2.2.0
 - New `agent-roles:setup` skill: detects a project's settings and confirms each with the owner,
   writes the project's wrapper skill (never overwriting an existing one), creates missing GitHub
